@@ -17,7 +17,7 @@ AI agents that read external content are vulnerable to *indirect prompt injectio
 No npm install needed. Copy `src/scanner.js` (and optionally `src/sanitize.js`) into your project, or clone the repo:
 
 ```sh
-git clone https://github.com/manadger-tech/injectguard.git
+git clone https://github.com/ManadgerTech/injectguard.git
 cd injectguard
 ```
 
