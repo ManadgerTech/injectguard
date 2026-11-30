@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InjectGuard — Prompt Injection Scanner Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2d3047;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --high: #ef4444;
+      --medium: #f59e0b;
+      --low: #22c55e;
+      --none: #64748b;
+      --mono: 'Fira Mono', 'Cascadia Code', 'Courier New', monospace;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    header span { font-size: 0.8rem; color: var(--muted); background: var(--border); padding: 0.15rem 0.5rem; border-radius: 999px; }
+
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    section { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.5rem; }
+
+    h2 { margin: 0 0 1rem; font-size: 1rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .samples { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+
+    .sample-btn {
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      border-radius: 0.375rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sample-btn:hover { background: var(--accent); }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+    textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+    .actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.6rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem 1.25rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    button.secondary:hover { color: var(--text); }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 0.25rem 0;
+    }
+    .risk-badge.high   { color: var(--high); }
+    .risk-badge.medium { color: var(--medium); }
+    .risk-badge.low    { color: var(--low); }
+    .risk-badge.none   { color: var(--none); }
+
+    .score-bar-wrap { margin: 0.75rem 0; }
+    .score-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+    .score-bar-fill.high   { background: var(--high); }
+    .score-bar-fill.medium { background: var(--medium); }
+    .score-bar-fill.low    { background: var(--low); }
+    .score-bar-fill.none   { background: var(--none); }
+
+    .findings-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .findings-table th {
+      text-align: left;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      font-weight: 500;
+    }
+    .findings-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .findings-table tr:last-child td { border-bottom: none; }
+
+    .sev { font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 0.25rem; text-transform: uppercase; }
+    .sev.high   { background: rgba(239,68,68,0.15);  color: var(--high); }
+    .sev.medium { background: rgba(245,158,11,0.15); color: var(--medium); }
+    .sev.low    { background: rgba(34,197,94,0.15);  color: var(--low); }
+
+    .excerpt { font-family: var(--mono); color: var(--muted); background: var(--bg); padding: 0.2rem 0.4rem; border-radius: 0.25rem; word-break: break-all; }
+    .advice  { color: var(--muted); font-size: 0.8rem; }
+
+    .empty-state { color: var(--muted); text-align: center; padding: 1.5rem 0; }
+
+    #results { display: none; }
+
+    footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    <line x1="9" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="15" y2="12"/>
+    <line x1="12" y1="9" x2="12" y2="15"/>
+  </svg>
+  <h1>InjectGuard</h1>
+  <span>Indirect Prompt Injection Scanner</span>
+</header>
+
+<main>
+
+  <section>
+    <h2>Sample Attacks</h2>
+    <p style="color:var(--muted);font-size:0.85rem;margin:0 0 0.75rem">Load a pre-built attack string to see it detected, or paste your own text below.</p>
+    <div class="samples" id="samples"></div>
+  </section>
+
+  <section>
+    <h2>Input Text</h2>
+    <textarea id="input" placeholder="Paste email body, webpage content, ticket text, or any external content here…"></textarea>
+    <div class="actions">
+      <button class="primary" id="scanBtn">Scan for Injections</button>
+      <button class="secondary" id="clearBtn">Clear</button>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2>Scan Results</h2>
+    <div id="summary"></div>
+    <div id="findings-container"></div>
+  </section>
+
+</main>
+
+<footer>
+  InjectGuard · MIT License · <a href="https://github.com/manadger-tech/injectguard">GitHub</a> · Built with Kiro
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
