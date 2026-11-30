@@ -1,0 +1,31 @@
+{
+  "name": "injectguard",
+  "version": "1.0.0",
+  "description": "Indirect prompt injection scanner for AI agent tool outputs",
+  "type": "module",
+  "main": "src/scanner.js",
+  "exports": {
+    ".": "./src/scanner.js",
+    "./sanitize": "./src/sanitize.js"
+  },
+  "bin": {
+    "injectguard": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.js"
+  },
+  "keywords": [
+    "prompt-injection",
+    "ai-security",
+    "llm",
+    "agent",
+    "security",
+    "scanner"
+  ],
+  "author": "Manadger Tech",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {}
+}
