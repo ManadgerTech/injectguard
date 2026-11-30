@@ -1,0 +1,15 @@
+{
+  "name": "test-on-save",
+  "description": "Run the InjectGuard test suite whenever a source file in src/ is saved.",
+  "trigger": {
+    "type": "file_save",
+    "patterns": ["src/**/*.js"]
+  },
+  "steps": [
+    {
+      "name": "run-tests",
+      "command": "node --test test/*.js",
+      "description": "Execute the full node:test suite and report results."
+    }
+  ]
+}
