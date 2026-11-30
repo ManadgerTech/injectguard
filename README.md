@@ -136,19 +136,17 @@ All tests use Node.js's built-in `node:test` runner — no external test framewo
 
 ## How Kiro Was Used
 
-InjectGuard was built entirely using [Kiro](https://kiro.dev), an AI-assisted development environment.
+InjectGuard was built with the Kiro CLI (v3.7, headless mode), using Kiro's spec-driven workflow end to end. The `.kiro/` folder in this repo is the real working record.
 
-The workflow followed Kiro's **spec-driven development** approach:
+| Kiro feature | What we did with it |
+| --- | --- |
+| Steering | `.kiro/steering/product.md`, `tech.md`, `structure.md` fixed the goals, the zero-dependency Node.js 20+ constraint, no network calls and no secrets before any code was written. |
+| Specs | `.kiro/specs/injectguard/` holds EARS-style requirements, a design with the full rule catalogue, and a task list Kiro ticked off as it implemented. |
+| Agent hooks | `.kiro/hooks/test-on-save.json` runs the test suite whenever a file in `src/` is saved. |
+| Autonomous build and repair | Kiro wrote the scanner, CLI, sanitizer, web demo and 99 tests, ran them, and fixed failures itself. Example: a test used `'\uE0041'`, which JavaScript reads as U+E004 followed by `1`. Kiro's test-driven loop exposed the Unicode tag-character gap, and the fix used code points (`String.fromCodePoint(0xE0041)`) and the `u` flag. |
+| Session resume | The service throttled one long run. `kiro-cli chat --resume` continued the same session with its context. |
 
-1. **Steering docs** (`.kiro/steering/`) were written first to lock in product goals, technology constraints (zero-dependency Node.js 20+ ESM, no network calls, no secrets), and project conventions.
-
-2. **Spec docs** (`.kiro/specs/injectguard/`) captured EARS-style requirements, an architecture design with a full rule catalogue, and a phased task checklist — all before any implementation code was written.
-
-3. **Hooks** (`.kiro/hooks/test-on-save.json`) configured Kiro to run the test suite automatically whenever a file in `src/` was saved, keeping feedback immediate.
-
-4. Kiro's AI agent then implemented all source files (`scanner.js`, `cli.js`, `sanitize.js`, `web/app.js`) and the full test suite (`test/*.js`) against the spec, iterating until all tests passed green.
-
-The spec-driven approach meant every implementation decision was grounded in a written requirement, making the agent's output auditable and the codebase's intent clear from the first commit.
+Spec-driven development gave every rule a written requirement first. Compared with vibe coding, the task list made it easy to see what was done and what was missing. Property-style tests (mutating attacks with zero-width characters and casing, and checking random benign text never scores high) caught gaps that example-based tests missed.
 
 ---
 
